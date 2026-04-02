@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C5Men Dashboard — Quản lý Đơn hàng</title>
+  <meta name="description" content="Dashboard quản lý đơn hàng nội bộ C5Men Fashion Shop" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+  SIDEBAR
+═══════════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-box">C5</div>
+    <div>
+      <div class="logo-text">C5Men</div>
+      <div class="logo-sub">QUẢN LÝ NỘI BỘ</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section-label">Menu chính</div>
+
+  <nav>
+    <div class="nav-item active" data-section="overview" id="nav-overview">
+      <span class="nav-icon">📊</span> Tổng quan
+    </div>
+    <div class="nav-item" data-section="orders" id="nav-orders">
+      <span class="nav-icon">📦</span> Đơn hàng
+      <span class="nav-badge" id="badge-orders">50</span>
+    </div>
+    <div class="nav-item" data-section="returns" id="nav-returns">
+      <span class="nav-icon">🔄</span> Đổi trả
+      <span class="nav-badge" id="badge-returns">10</span>
+    </div>
+    <div class="nav-item" data-section="inventory" id="nav-inventory">
+      <span class="nav-icon">📋</span> Tồn kho
+    </div>
+  </nav>
+
+  <div class="sidebar-section-label">Liên kết ngoài</div>
+  <nav>
+    <a class="nav-item" href="../c5men-website/index.html" target="_blank">
+      <span class="nav-icon">🌐</span> Website C5Men
+    </a>
+    <a class="nav-item" href="https://shopee.vn" target="_blank">
+      <span class="nav-icon">🛒</span> Shopee Seller
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="shop-status">
+      <div class="status-dot"></div>
+      <div>
+        <div style="font-size:12px;font-weight:600">C5Men Fashion</div>
+        <div style="font-size:10px;color:var(--muted)">Đang hoạt động</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════════════
+  MAIN WRAP
+═══════════════════════════════════════════════════════════ -->
+<div class="main-wrap">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menu-toggle"><span></span><span></span><span></span></button>
+      <h1 class="page-title" id="page-title">Tổng quan</h1>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbar-date"></span>
+      <a href="../c5men-website/index.html" target="_blank" class="btn-website">🌐 Xem website</a>
+    </div>
+  </header>
+
+  <!-- Content Area -->
+  <main class="content">
+
+    <!-- ══════════════════════════════════════════
+      OVERVIEW PANEL
+    ══════════════════════════════════════════ -->
+    <div class="section-panel" data-panel="overview">
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--clr:var(--accent)">
+          <div class="kpi-icon" style="background:var(--accent-dim)">💰</div>
+          <div class="kpi-label">Doanh thu thực</div>
+          <div class="kpi-val" id="kpi-revenue">—</div>
+          <div class="kpi-change" id="kpi-rev-change"></div>
+        </div>
+        <div class="kpi-card" style="--clr:var(--blue)">
+          <div class="kpi-icon" style="background:var(--blue-dim)">📦</div>
+          <div class="kpi-label">Tổng đơn hàng</div>
+          <div class="kpi-val" id="kpi-orders">—</div>
+          <div class="kpi-change up">↑ Trong 90 ngày qua</div>
+        </div>
+        <div class="kpi-card" style="--clr:var(--green)">
+          <div class="kpi-icon" style="background:var(--green-dim)">✅</div>
+          <div class="kpi-label">Đơn đã giao</div>
+          <div class="kpi-val" id="kpi-delivered">—</div>
+          <div class="kpi-change up" id="kpi-delivered-sub"></div>
+        </div>
+        <div class="kpi-card" style="--clr:var(--yellow)">
+          <div class="kpi-icon" style="background:var(--yellow-dim)">🔄</div>
+          <div class="kpi-label">Tỷ lệ đổi trả</div>
+          <div class="kpi-val" id="kpi-returnrate">—</div>
+          <div class="kpi-change up">↓ Mục tiêu &lt; 5%</div>
+        </div>
+      </div>
+
+      <!-- Low stock alert -->
+      <div class="alert-box" id="low-stock-alert" style="display:none">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-text"></div>
+        <button onclick="switchSection('inventory')" style="margin-left:auto;background:var(--accent);color:#fff;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Xem tồn kho</button>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="section-title">📈 Doanh thu 30 ngày qua</div>
+          <div class="chart-wrap"><canvas id="chart-revenue"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-title">🏪 Kênh bán hàng</div>
+          <div class="chart-wrap"><canvas id="chart-channel"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <!-- Recent Orders -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <div class="section-title" style="margin:0">📋 Đơn hàng gần nhất</div>
+            <button onclick="switchSection('orders')" style="font-size:12px;color:var(--accent);font-weight:600;cursor:pointer">Xem tất cả →</button>
+          </div>
+          <table class="data-table">
+            <thead><tr>
+              <th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Kênh</th><th>Tổng</th><th>Trạng thái</th>
+            </tr></thead>
+            <tbody id="recent-orders-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Status Breakdown -->
+        <div class="card">
+          <div class="section-title">📊 Phân bổ trạng thái</div>
+          <div id="status-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+      ORDERS PANEL
+    ══════════════════════════════════════════ -->
+    <div class="section-panel hidden" data-panel="orders">
+      <div class="card">
+        <div class="table-toolbar">
+          <div class="search-input">
+            <span style="color:var(--muted)">🔍</span>
+            <input type="text" id="order-search" placeholder="Tìm mã đơn, khách hàng, sản phẩm..." />
+          </div>
+          <select class="filter-select" id="status-filter">
+            <option value="">Tất cả trạng thái</option>
+            <option>Đã giao</option>
+            <option>Đang giao</option>
+            <option>Đã đóng gói</option>
+            <option>Chờ xác nhận</option>
+            <option>Đã hủy</option>
+            <option>Đã đổi trả</option>
+          </select>
+          <select class="filter-select" id="channel-filter">
+            <option value="">Tất cả kênh</option>
+            <option>Shopee</option>
+            <option>Offline</option>
+          </select>
+        </div>
+
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px" id="orders-summary"></div>
+
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr>
+              <th>Mã đơn</th><th>Ngày</th><th>Khách hàng</th><th>Sản phẩm</th>
+              <th>Kênh</th><th>Tổng</th><th>Phí sàn</th><th>Thực nhận</th>
+              <th>Trạng thái</th><th>Mã vận đơn</th>
+            </tr></thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="order-pagination">
+          <span class="page-count text-muted"></span>
+          <div class="page-btns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+      RETURNS PANEL
+    ══════════════════════════════════════════ -->
+    <div class="section-panel hidden" data-panel="returns">
+
+      <!-- Stats -->
+      <div class="returns-kpi">
+        <div class="return-stat">
+          <div class="return-stat-num text-accent" id="ret-total">—</div>
+          <div class="return-stat-label">Tổng yêu cầu đổi trả</div>
+        </div>
+        <div class="return-stat">
+          <div class="return-stat-num" style="color:var(--blue)" id="ret-zalo">—</div>
+          <div class="return-stat-label">Xử lý qua Zalo (QR)</div>
+        </div>
+        <div class="return-stat">
+          <div class="return-stat-num text-accent" id="ret-shop">—</div>
+          <div class="return-stat-label">Xử lý qua Shopee</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div class="card">
+          <div class="section-title">📱 Kênh tiếp nhận đổi trả</div>
+          <div class="chart-wrap" style="height:200px"><canvas id="chart-return-channel"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-title">📋 Lý do đổi trả</div>
+          <div class="chart-wrap" style="height:200px"><canvas id="chart-return-reason"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="section-title">📝 Chi tiết yêu cầu đổi trả</div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr>
+              <th>Mã RT</th><th>Ngày</th><th>Đơn gốc</th><th>Khách / Sản phẩm</th>
+              <th>Kênh</th><th>Lý do</th><th>Lỗi</th><th>Chi phí</th><th>Trạng thái</th><th>Mức hài lòng</th>
+            </tr></thead>
+            <tbody id="returns-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+      INVENTORY PANEL
+    ══════════════════════════════════════════ -->
+    <div class="section-panel hidden" data-panel="inventory">
+
+      <!-- Inventory Chart -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="section-title">📊 Tồn kho theo sản phẩm</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="chart-inventory"></canvas></div>
+      </div>
+
+      <!-- Inventory Cards Grid -->
+      <div class="inventory-grid" id="inventory-grid">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
